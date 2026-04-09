@@ -1,0 +1,8 @@
+services:
+  pclock:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      - PCLOCK_TOKEN=${PCLOCK_TOKEN}
+    restart: unless-stopped
