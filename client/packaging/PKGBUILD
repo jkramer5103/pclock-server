@@ -1,0 +1,33 @@
+# Maintainer: Jaron Kramer
+pkgname=pclock-git
+pkgver=r0
+pkgrel=1
+pkgdesc="Remote lock, screen/camera view, telemetry and files for your own Hyprland PCs"
+arch=('x86_64' 'aarch64')
+url="https://github.com/jkramer5103/pclock"
+license=('unknown')  # TODO: pick a license and add a LICENSE file
+depends=('grim' 'hyprland')
+optdepends=('ffmpeg: webcam snapshots and live view'
+            'hyprlock: lock screen (Omarchy ships it)')
+makedepends=('go' 'git')
+provides=('pclock')
+conflicts=('pclock')
+source=("pclock::git+${url}.git")
+sha256sums=('SKIP')
+
+pkgver() {
+  cd pclock
+  printf "r%s.%s" "$(git rev-list --count HEAD)" "$(git rev-parse --short HEAD)"
+}
+
+build() {
+  cd pclock/client
+  export GOFLAGS="-buildmode=pie -trimpath -mod=readonly -modcacherw"
+  go build -ldflags "-linkmode=external -X main.version=${pkgver}" -o pclock ./cmd/pclock
+}
+
+package() {
+  cd pclock/client
+  install -Dm755 pclock "${pkgdir}/usr/bin/pclock"
+  install -Dm644 packaging/pclock.service "${pkgdir}/usr/lib/systemd/user/pclock.service"
+}

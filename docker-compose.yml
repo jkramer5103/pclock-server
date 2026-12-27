@@ -1,8 +1,16 @@
 services:
   pclock:
-    build: .
-#    ports:
-#      - "3000:3000"
+    build: ./server
+    # Coolify routes https://pclock.jk6.top to port 3000; uncomment to expose directly.
+    # ports:
+    #   - "3000:3000"
     environment:
-      - PCLOCK_TOKEN=${PCLOCK_TOKEN}
+      - PUBLIC_URL=${PUBLIC_URL:-https://pclock.jk6.top}
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD}
+      - TRUST_PROXY=${TRUST_PROXY:-1}
+    volumes:
+      - pclock-data:/data
     restart: unless-stopped
+
+volumes:
+  pclock-data:
